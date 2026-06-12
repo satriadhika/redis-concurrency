@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: redis-concurrency
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    # HS256 requires a key of at least 256 bits (32+ chars). Override in production!
+    secret: ${JWT_SECRET:change-me-this-is-a-dev-only-secret-key-0123456789}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}   # 1 hour
+    issuer: redis-concurrency-app
+  idempotency:
+    response-ttl: 24h    # how long a cached idempotent response is kept
+    in-flight-ttl: 30s   # processing marker TTL (guards against crashed workers)
+  lock:
+    ttl: 10s             # distributed lock auto-expiry
+    wait-timeout: 5s     # max time a caller waits to acquire a lock
+    retry-interval: 50ms
+
+logging:
+  level:
+    com.example.redisconcurrency: DEBUG
